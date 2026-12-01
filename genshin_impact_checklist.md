@@ -16,15 +16,15 @@ A clean, low-maintenance checklist for quick logins and essential rewards.
 
 ## 🗓️ Weekly (Resets Monday 04:00)
 
-- [ ] **Buy Transient Resin**: From Tubby's Realm Depot in the Teapot (expires in ~14 days).
-  - [ ] **Use or Save (< 7 days left)**: Save for **Stygian Onslaught (SO)** if Outbreak opens this week; otherwise consume before Monday reset.
-- [ ] **3 Half-Price Weekly Bosses**: 30 Resin each (talent mats, billets, dream solvent).
-- [ ] **Parametric Transformer**: Place gadget in the world and feed 150 materials (7-day cooldown).
 - [ ] **Escoffier Cooking**: Cook your **10 weekly dishes** with Escoffier's Cooking Mek.
 - [ ] **Buy Omni-Ubiquity Nets**: Buy 5 nets from Wakamurasaki in Inazuma.
 - [ ] **Capture Animals with Linnea**: Use Linnea's passive to capture wild critters.
-- [ ] **Miliastra Weekly Quests**: Complete weekly Miliastra tasks/challenges.
+- [ ] **Buy Transient Resin**: From Tubby's Realm Depot in the Teapot (expires in ~14 days).
+  - [ ] **Use or Save (< 7 days left)**: Save for **Stygian Onslaught (SO)** if Outbreak opens this week; otherwise consume before Monday reset.
+- [ ] **3 Half-Price Weekly Bosses**: 30 Resin each (talent mats, billets, dream solvent).
 - [ ] **Genius Invokation TCG**: 4 Guest Challenges at The Cat's Tail (Lucky Coins & EXP).
+- [ ] **Parametric Transformer**: Place gadget in the world and feed 150 materials (7-day cooldown).
+- [ ] **Miliastra Weekly Quests**: Complete weekly Miliastra tasks/challenges.
 
 ---
 
