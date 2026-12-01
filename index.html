@@ -818,7 +818,7 @@
           {
             id: 'd-primos-loop',
             title: 'The "One-Stop" Daily Primos Loop',
-            desc: '1) Spend 120+ Resin (Condensed/domains) for 4 commissions via Encounter Points. 2) Talk to Katheryne (60 Primos + Expeditions).'
+            desc: 'Spend 120+ Resin (Condensed/domains) → claim 4 commissions & Katheryne (60 Primos + Expeditions).'
           },
           {
             id: 'd-teapot',
@@ -836,11 +836,6 @@
         resetType: 'weekly',
         tasks: [
           {
-            id: 'w-bosses',
-            title: '3 Half-Price Weekly Bosses',
-            desc: '30 Resin each (talent mats, billets, dream solvent).'
-          },
-          {
             id: 'w-transient-buy',
             title: 'Buy Transient Resin',
             desc: 'From Tubby’s Realm Depot in the Teapot (expires in ~14 days).'
@@ -850,6 +845,11 @@
             title: 'Use or Save Expiring Transient Resin (< 7 days)',
             desc: 'Save for Stygian Onslaught (SO) if Outbreak opens this week; otherwise consume before Monday reset.',
             subTask: true
+          },
+          {
+            id: 'w-bosses',
+            title: '3 Half-Price Weekly Bosses',
+            desc: '30 Resin each (talent mats, billets, dream solvent).'
           },
           {
             id: 'w-parametric',
@@ -872,14 +872,14 @@
             desc: 'Use Linnea’s passive to capture wild critters.'
           },
           {
-            id: 'w-tcg',
-            title: 'Genius Invokation TCG',
-            desc: '4 Guest Challenges at The Cat’s Tail (Lucky Coins & EXP).'
-          },
-          {
             id: 'w-miliastra',
             title: 'Miliastra Weekly Quests',
             desc: 'Complete weekly Miliastra tasks/challenges.'
+          },
+          {
+            id: 'w-tcg',
+            title: 'Genius Invokation TCG',
+            desc: '4 Guest Challenges at The Cat’s Tail (Lucky Coins & EXP).'
           }
         ]
       },
@@ -923,9 +923,19 @@
         resetType: 'manual',
         tasks: [
           {
+            id: 'p-transmuter',
+            title: 'Artifact Transmuter Extraction',
+            desc: 'Extract your Sanctifying Elixir for the version (1 limit per patch).'
+          },
+          {
             id: 'p-events',
             title: 'Limited-Time Events',
             desc: 'Complete flagship, minor, & Miliastra events before expiry (~2,200+ Primos).'
+          },
+          {
+            id: 'p-echoes',
+            title: 'Imaginarium Theater: Envisage Echoes',
+            desc: 'Check for and clear any newly added Echo challenges.'
           },
           {
             id: 'p-music',
@@ -942,16 +952,6 @@
             title: 'TCG: Heated Battle Mode',
             desc: 'PvP / Co-op special rules mode.',
             subTask: true
-          },
-          {
-            id: 'p-transmuter',
-            title: 'Artifact Transmuter Extraction',
-            desc: 'Extract your Sanctifying Elixir for the version (1 limit per patch).'
-          },
-          {
-            id: 'p-echoes',
-            title: 'Imaginarium Theater: Envisage Echoes',
-            desc: 'Check for and clear any newly added Echo challenges.'
           }
         ]
       }
