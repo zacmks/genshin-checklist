@@ -809,12 +809,13 @@
         <div class="modal-actions">
           <button type="submit" class="btn-primary">Save &amp; Sync</button>
           <button type="button" id="syncNowBtn">Sync Now</button>
+          <button type="button" id="pullGistBtn" title="Force-load checklist state from GitHub Gist, overwriting local browser state">Pull from Gist</button>
           <button type="button" id="copyHashBtn" class="btn-ghost" title="Copy #gist=...&token=... for optional auto-config bookmark">Copy Setup Hash</button>
           <button type="button" id="disconnectSyncBtn" class="btn-danger-ghost" hidden>Disconnect</button>
         </div>
       </form>
       <p class="modal-note">
-        Security tip: use a Classic token with <strong>only</strong> the <code>gist</code> scope. Keep any copied setup hash private, or store credentials in your password manager instead.
+        Gist is prioritized whenever this browser has no unsynced local edits. Use a Classic token with <strong>only</strong> the <code>gist</code> scope.
       </p>
     </div>
   </div>
@@ -824,6 +825,7 @@
   <script>
     const STORAGE_KEY = 'genshin_checklist_v1';
     const SYNC_CONFIG_KEY = 'genshin_checklist_sync_v1';
+    const SYNC_DIRTY_KEY = 'genshin_checklist_dirty_v1';
     const GIST_FILENAME = 'genshin_state.json';
     const SYNC_DEBOUNCE_MS = 1500;
     const SYNC_FOCUS_MIN_INTERVAL_MS = 10000;
@@ -1046,6 +1048,9 @@
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (markDirty && typeof schedulePush === 'function') {
+        if (typeof setLocalDirty === 'function' && typeof loadSyncConfig === 'function' && loadSyncConfig()) {
+          setLocalDirty(true);
+        }
         schedulePush();
       }
     }
@@ -1486,6 +1491,7 @@
     const syncGistInput = document.getElementById('syncGistInput');
     const syncTokenInput = document.getElementById('syncTokenInput');
     const syncNowBtn = document.getElementById('syncNowBtn');
+    const pullGistBtn = document.getElementById('pullGistBtn');
     const copyHashBtn = document.getElementById('copyHashBtn');
     const disconnectSyncBtn = document.getElementById('disconnectSyncBtn');
 
@@ -1496,6 +1502,18 @@
     let hasPendingPush = false;
     let isSyncing = false;
     let initialSyncDone = false;
+
+    function isLocalDirty() {
+      return localStorage.getItem(SYNC_DIRTY_KEY) === '1';
+    }
+
+    function setLocalDirty(dirty) {
+      if (dirty) {
+        localStorage.setItem(SYNC_DIRTY_KEY, '1');
+      } else {
+        localStorage.removeItem(SYNC_DIRTY_KEY);
+      }
+    }
 
     function extractGistId(raw) {
       const trimmed = String(raw || '').trim();
@@ -1563,6 +1581,10 @@
       const token = rawToken.trim();
       if (!gistId || !token) return false;
 
+      const prevCfg = loadSyncConfig();
+      if (!prevCfg || prevCfg.gistId !== gistId) {
+        setLocalDirty(false);
+      }
       saveSyncConfig(gistId, token);
       try {
         history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -1625,6 +1647,7 @@
 
       if (!navigator.onLine) {
         hasPendingPush = true;
+        setLocalDirty(true);
         setSyncStatus('offline');
         return false;
       }
@@ -1675,6 +1698,7 @@
 
         if (!res.ok) {
           hasPendingPush = true;
+          setLocalDirty(true);
           setSyncStatus('error', `HTTP ${res.status}`);
           if (!silent && !keepalive) showToast(`Sync failed (HTTP ${res.status})`);
           return false;
@@ -1683,6 +1707,7 @@
         lastSyncAt = Date.now();
         if (localMutationSeq === seqAtStart) {
           hasPendingPush = false;
+          setLocalDirty(false);
           setSyncStatus('synced');
         } else {
           setSyncStatus('synced');
@@ -1692,6 +1717,7 @@
         return true;
       } catch (err) {
         hasPendingPush = true;
+        setLocalDirty(true);
         setSyncStatus('offline');
         if (!silent && !keepalive) showToast('Offline — changes saved locally');
         return false;
@@ -1705,7 +1731,29 @@
       }
     }
 
-    async function pullFromGist({ silent = false } = {}) {
+    function adoptRemoteState(normalizedRemote, { silent = false, toastMsg = 'Synced latest state from Gist' } = {}) {
+      clearTimeout(pushTimer);
+      pushTimer = null;
+      hasPendingPush = false;
+      setLocalDirty(false);
+      state = normalizedRemote;
+      serverSelect.value = state.server || 'local';
+      syncAutoResetUI();
+      saveState(false);
+      const didReset = checkAutoResets(false);
+      render();
+      if (didReset) {
+        clearTimeout(pushTimer);
+        pushTimer = null;
+        return true; // shouldPushAfter
+      }
+      lastSyncAt = Date.now();
+      setSyncStatus('synced');
+      if (!silent) showToast(toastMsg);
+      return false;
+    }
+
+    async function pullFromGist({ silent = false, forceRemote = false } = {}) {
       const cfg = loadSyncConfig();
       if (!cfg) return false;
 
@@ -1771,7 +1819,18 @@
           (Object.keys(remote).length === 0) ||
           (!remote.checked && !remote.updatedAt);
 
-        if (localMutationSeq !== seqAtStart) {
+        if (forceRemote) {
+          if (remoteIsEmpty) {
+            lastSyncAt = Date.now();
+            setSyncStatus('synced');
+            if (!silent) showToast('Gist is empty — nothing to pull');
+          } else {
+            shouldPushAfter = adoptRemoteState(normalizeState(remote), {
+              silent,
+              toastMsg: 'Pulled latest state from Gist'
+            });
+          }
+        } else if (localMutationSeq !== seqAtStart) {
           shouldPushAfter = true;
         } else if (remoteIsEmpty) {
           if (checkAutoResets(false)) render();
@@ -1783,31 +1842,38 @@
           pushTimer = null;
           shouldPushAfter = true;
         } else {
-          const remoteUpdated = typeof remote.updatedAt === 'number' ? remote.updatedAt : 0;
+          const normalizedRemote = normalizeState(remote);
+          const remoteUpdated = normalizedRemote.updatedAt || 0;
           const localUpdated = typeof state.updatedAt === 'number' ? state.updatedAt : 0;
+          const dirty = isLocalDirty() || hasPendingPush;
 
-          if (remoteUpdated > localUpdated) {
-            state = normalizeState(remote);
-            serverSelect.value = state.server || 'local';
-            syncAutoResetUI();
-            saveState(false);
-            const didReset = checkAutoResets(false);
-            render();
-            if (didReset) {
-              clearTimeout(pushTimer);
-              pushTimer = null;
-              shouldPushAfter = true;
+          if (!dirty) {
+            // Gist-first: when this browser has no unpushed local edits, always trust Gist
+            if (JSON.stringify(normalizedRemote) !== JSON.stringify(state)) {
+              shouldPushAfter = adoptRemoteState(normalizedRemote, { silent });
             } else {
-              lastSyncAt = Date.now();
-              setSyncStatus('synced');
-              if (!silent) showToast('Synced latest state from Gist');
+              const didReset = checkAutoResets(false);
+              if (didReset) {
+                render();
+                clearTimeout(pushTimer);
+                pushTimer = null;
+                shouldPushAfter = true;
+              } else {
+                lastSyncAt = Date.now();
+                setSyncStatus('synced');
+                if (!silent) showToast('Already up to date');
+              }
             }
+          } else if (remoteUpdated > localUpdated) {
+            shouldPushAfter = adoptRemoteState(normalizedRemote, { silent });
           } else if (localUpdated > remoteUpdated) {
             if (checkAutoResets(false)) render();
             clearTimeout(pushTimer);
             pushTimer = null;
             shouldPushAfter = true;
           } else {
+            setLocalDirty(false);
+            hasPendingPush = false;
             const didReset = checkAutoResets(false);
             if (didReset) {
               render();
@@ -1846,6 +1912,7 @@
       syncTokenInput.value = cfg ? cfg.token : '';
       disconnectSyncBtn.hidden = !cfg;
       syncNowBtn.hidden = !cfg;
+      pullGistBtn.hidden = !cfg;
       syncModalBackdrop.hidden = false;
       requestAnimationFrame(() => syncModalBackdrop.classList.add('open'));
       syncGistInput.focus();
@@ -1898,6 +1965,15 @@
         syncTokenInput.focus();
         return;
       }
+      const prevCfg = loadSyncConfig();
+      const isNewConnection = !prevCfg || prevCfg.gistId !== gistId;
+      if (isNewConnection) {
+        // Prioritize existing Gist data when connecting a new browser or switching Gists
+        setLocalDirty(false);
+        hasPendingPush = false;
+        clearTimeout(pushTimer);
+        pushTimer = null;
+      }
       saveSyncConfig(gistId, token);
       closeSyncModal();
       await pullFromGist({ silent: false });
@@ -1909,11 +1985,20 @@
         return;
       }
       closeSyncModal();
-      if (hasPendingPush) {
+      if (hasPendingPush || isLocalDirty()) {
         await pushToGist({ silent: false });
       } else {
         await pullFromGist({ silent: false });
       }
+    });
+
+    pullGistBtn.addEventListener('click', async () => {
+      if (!loadSyncConfig()) {
+        showToast('Save Gist ID and Token first');
+        return;
+      }
+      closeSyncModal();
+      await pullFromGist({ silent: false, forceRemote: true });
     });
 
     copyHashBtn.addEventListener('click', async () => {
@@ -1937,6 +2022,7 @@
       clearTimeout(pushTimer);
       pushTimer = null;
       hasPendingPush = false;
+      setLocalDirty(false);
       lastSyncAt = 0;
       clearSyncConfig();
       setSyncStatus('unconfigured');
@@ -1961,6 +2047,7 @@
           clearTimeout(pushTimer);
           pushTimer = null;
           hasPendingPush = false;
+          setLocalDirty(false);
           setSyncStatus('unconfigured');
         } else {
           pullFromGist({ silent: true });
@@ -1975,7 +2062,7 @@
           pushToGist({ keepalive: true, silent: true });
         }
       } else if (document.visibilityState === 'visible') {
-        if (hasPendingPush && navigator.onLine) {
+        if ((hasPendingPush || isLocalDirty()) && navigator.onLine) {
           pushToGist({ silent: true });
         } else if (!isSyncing && Date.now() - lastSyncAt > SYNC_FOCUS_MIN_INTERVAL_MS) {
           pullFromGist({ silent: true });
@@ -1991,11 +2078,7 @@
 
     window.addEventListener('online', () => {
       if (!loadSyncConfig()) return;
-      if (hasPendingPush) {
-        pushToGist({ silent: true });
-      } else {
-        pullFromGist({ silent: true });
-      }
+      pullFromGist({ silent: true });
     });
 
     window.addEventListener('offline', () => {
