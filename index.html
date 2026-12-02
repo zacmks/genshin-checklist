@@ -1698,7 +1698,7 @@
       }
 
       const pct = Math.min(100, Math.round((info.current / RESIN_MAX) * 100));
-      const level = info.isFull ? 'full' : info.current >= 160 ? 'warn' : 'ok';
+      const level = info.current >= 180 ? 'full' : info.current >= 120 ? 'warn' : 'ok';
       resinBarEl.setAttribute('data-level', level);
       resinCountEl.textContent = `${info.current} / ${RESIN_MAX}`;
       resinFillEl.style.width = `${pct}%`;
