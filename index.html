@@ -744,6 +744,174 @@
       color: var(--muted);
       line-height: 1.4;
     }
+
+    /* ---- Resin Refill Bar ---- */
+    .resin-bar {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      transition: border-color 0.2s ease;
+    }
+
+    .resin-bar[data-level="warn"] {
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+
+    .resin-bar[data-level="full"] {
+      border-color: rgba(248, 113, 113, 0.48);
+    }
+
+    .resin-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .resin-title {
+      font-size: 0.92rem;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .resin-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .resin-count {
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(103, 212, 232, 0.14);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .resin-bar[data-level="warn"] .resin-count {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fbbf24;
+    }
+
+    .resin-bar[data-level="full"] .resin-count {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+    }
+
+    .resin-bar[data-level="unset"] .resin-count {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .resin-mid {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .resin-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .resin-meta strong {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .resin-bar[data-level="warn"] .resin-meta strong {
+      color: #fbbf24;
+    }
+
+    .resin-bar[data-level="full"] .resin-meta strong {
+      color: var(--danger);
+    }
+
+    .resin-track {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .resin-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, var(--cyan));
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .resin-bar[data-level="warn"] .resin-fill {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .resin-bar[data-level="full"] .resin-fill {
+      background: linear-gradient(90deg, #ef4444, var(--danger));
+    }
+
+    .resin-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .resin-input {
+      width: 82px;
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 7px;
+      padding: 5px 8px;
+      color: var(--text);
+      font-size: 0.79rem;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .resin-input:focus {
+      border-color: rgba(103, 212, 232, 0.55);
+    }
+
+    .resin-input::placeholder {
+      color: rgba(152, 163, 189, 0.55);
+    }
+
+    .resin-clear-btn {
+      padding: 4px 7px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .resin-clear-btn:hover {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.1);
+    }
   </style>
 </head>
 <body>
@@ -772,6 +940,26 @@
     </header>
 
     <main class="board">
+      <section id="resinBar" class="resin-bar" data-level="unset" aria-label="Original Resin Refill Tracker">
+        <div class="resin-left">
+          <span class="resin-title">
+            <svg class="resin-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.4 6.4 0 0 0 10 10z" fill="#67d4e8"/>
+            </svg>
+            Original Resin
+          </span>
+          <span id="resinCount" class="resin-count">-- / 200</span>
+        </div>
+        <div class="resin-mid">
+          <div id="resinMeta" class="resin-meta">Enter current Resin (0–200) to track live refill</div>
+          <div class="resin-track"><div id="resinFill" class="resin-fill"></div></div>
+        </div>
+        <form id="resinForm" class="resin-form" autocomplete="off">
+          <input id="resinInput" name="resin" type="number" min="0" max="200" step="1" inputmode="numeric" aria-label="Current Resin (0 to 200)" class="resin-input" placeholder="0–200" />
+          <button type="submit" class="btn-add">Set</button>
+          <button type="button" id="resinClearBtn" class="resin-clear-btn" title="Clear Resin tracker" hidden>✕</button>
+        </form>
+      </section>
       <div id="slot-top"></div>
       <div class="board-columns">
         <div class="board-col" id="slot-left"></div>
@@ -829,6 +1017,8 @@
     const GIST_FILENAME = 'genshin_state.json';
     const SYNC_DEBOUNCE_MS = 1500;
     const SYNC_FOCUS_MIN_INTERVAL_MS = 10000;
+    const RESIN_MAX = 200;
+    const RESIN_REGEN_MS = 8 * 60 * 1000;
 
     const DEFAULT_SECTIONS = [
       {
@@ -995,6 +1185,7 @@
         autoReset: true,
         server: 'local',
         lastPeriods: {},
+        resin: null,
         updatedAt: 0
       };
       if (!parsed || typeof parsed !== 'object') return base;
@@ -1020,6 +1211,20 @@
       }
       if (parsed.lastPeriods && typeof parsed.lastPeriods === 'object' && !Array.isArray(parsed.lastPeriods)) {
         base.lastPeriods = { ...parsed.lastPeriods };
+      }
+      if (
+        parsed.resin &&
+        typeof parsed.resin === 'object' &&
+        typeof parsed.resin.value === 'number' &&
+        Number.isFinite(parsed.resin.value) &&
+        typeof parsed.resin.at === 'number' &&
+        Number.isFinite(parsed.resin.at) &&
+        parsed.resin.at > 0
+      ) {
+        base.resin = {
+          value: Math.max(0, Math.min(RESIN_MAX, Math.floor(parsed.resin.value))),
+          at: parsed.resin.at
+        };
       }
       if (typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt) && parsed.updatedAt >= 0) {
         base.updatedAt = parsed.updatedAt;
@@ -1408,7 +1613,131 @@
 
         slots[sec.slot].appendChild(card);
       }
+      updateResinUI();
     }
+
+    // ---- Original Resin Refill Tracker (1 per 8m, Cap 200, UTC epoch basis) ----
+    const resinBarEl = document.getElementById('resinBar');
+    const resinCountEl = document.getElementById('resinCount');
+    const resinMetaEl = document.getElementById('resinMeta');
+    const resinFillEl = document.getElementById('resinFill');
+    const resinFormEl = document.getElementById('resinForm');
+    const resinInputEl = document.getElementById('resinInput');
+    const resinClearBtn = document.getElementById('resinClearBtn');
+
+    function computeResinStatus(nowMs = Date.now()) {
+      if (!state.resin) return { configured: false };
+      const baseVal = Math.max(0, Math.min(RESIN_MAX, Math.floor(state.resin.value)));
+      const elapsedMs = Math.max(0, nowMs - state.resin.at);
+      const gained = Math.floor(elapsedMs / RESIN_REGEN_MS);
+      const current = Math.min(RESIN_MAX, baseVal + gained);
+      const isFull = current >= RESIN_MAX;
+
+      if (isFull) {
+        return {
+          configured: true,
+          current: RESIN_MAX,
+          isFull: true,
+          msToNext: 0,
+          msToFull: 0,
+          fullAt: state.resin.at + Math.max(0, RESIN_MAX - baseVal) * RESIN_REGEN_MS
+        };
+      }
+
+      const rem = elapsedMs % RESIN_REGEN_MS;
+      const msToNext = RESIN_REGEN_MS - rem;
+      const msToFull = Math.max(0, (RESIN_MAX - baseVal) * RESIN_REGEN_MS - elapsedMs);
+      return {
+        configured: true,
+        current,
+        isFull: false,
+        msToNext,
+        msToFull,
+        fullAt: nowMs + msToFull
+      };
+    }
+
+    function formatMinSec(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}m ${pad(s)}s`;
+    }
+
+    function formatHoursMinSec(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return `${h}h ${pad(m)}m ${pad(s)}s`;
+      return `${m}m ${pad(s)}s`;
+    }
+
+    function formatLocalClock(ts) {
+      const d = new Date(ts);
+      const now = new Date();
+      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      const sameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+      if (sameDay) return `Today ${timeStr}`;
+      const dayStr = d.toLocaleDateString([], { weekday: 'short' });
+      return `${dayStr} ${timeStr}`;
+    }
+
+    function updateResinUI() {
+      const info = computeResinStatus();
+      if (!info.configured) {
+        resinBarEl.setAttribute('data-level', 'unset');
+        resinCountEl.textContent = `-- / ${RESIN_MAX}`;
+        resinFillEl.style.width = '0%';
+        resinMetaEl.textContent = 'Enter current Resin (0–200) to track live refill (1 every 8m)';
+        resinClearBtn.hidden = true;
+        return;
+      }
+
+      const pct = Math.min(100, Math.round((info.current / RESIN_MAX) * 100));
+      const level = info.isFull ? 'full' : info.current >= 160 ? 'warn' : 'ok';
+      resinBarEl.setAttribute('data-level', level);
+      resinCountEl.textContent = `${info.current} / ${RESIN_MAX}`;
+      resinFillEl.style.width = `${pct}%`;
+      resinClearBtn.hidden = false;
+
+      if (info.isFull) {
+        resinMetaEl.innerHTML = `<span><strong>Capped at ${RESIN_MAX}</strong> — ready to spend</span>`;
+      } else {
+        resinMetaEl.innerHTML =
+          `<span>Next +1 in <strong>${formatMinSec(info.msToNext)}</strong></span>` +
+          `<span>Full in <strong>${formatHoursMinSec(info.msToFull)}</strong> (${escapeHtml(formatLocalClock(info.fullAt))})</span>`;
+      }
+    }
+
+    resinFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = resinInputEl.value.trim();
+      if (raw === '') return;
+      const parsed = Number(raw);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > RESIN_MAX) {
+        showToast(`Enter a Resin value between 0 and ${RESIN_MAX}`);
+        resinInputEl.focus();
+        return;
+      }
+      const val = Math.floor(parsed);
+      state.resin = { value: val, at: Date.now() };
+      resinInputEl.value = '';
+      saveState();
+      updateResinUI();
+      showToast(`Resin set to ${val}/${RESIN_MAX}`);
+    });
+
+    resinClearBtn.addEventListener('click', () => {
+      state.resin = null;
+      resinInputEl.value = '';
+      saveState();
+      updateResinUI();
+      showToast('Resin tracker cleared');
+    });
 
     function updateTimersOnly() {
       if (initialSyncDone || !loadSyncConfig()) {
@@ -1425,6 +1754,7 @@
           el.textContent = formatCountdown(msLeft[key]);
         }
       });
+      updateResinUI();
     }
 
     function escapeHtml(str) {
