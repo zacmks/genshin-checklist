@@ -46,4 +46,5 @@ A clean, low-maintenance checklist for quick logins and essential rewards.
   - [ ] **Heated Battle Mode** (PvP/Co-op special rules mode).
 - [ ] **Imaginarium Theater: Envisage Echoes**: Check for and clear any newly added Echo challenges for character sprint effects.
 - [ ] **Music / Rhythm Event** *(if any active this version)*.
+- [ ] **Stygian Onslaught**: Clear patch stages & Disturbance Outbreak (Primogems, Dust of Enlightenment, bonus artifacts).
 - [ ] **Limited-Time Events**: Complete flagship, minor, & Miliastra events before expiry (~2,200+ Primogems).

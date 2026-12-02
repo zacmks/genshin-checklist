@@ -130,7 +130,15 @@
       color: var(--text);
     }
 
-    .btn-reset-section {
+    .card-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-reset-section,
+    .btn-add-toggle {
       padding: 3px 9px;
       font-size: 0.74rem;
       color: var(--muted);
@@ -138,9 +146,20 @@
       border-radius: 7px;
     }
 
-    .btn-reset-section:hover {
+    .btn-add-toggle {
+      padding: 3px 8px;
+      font-weight: 650;
+    }
+
+    .btn-reset-section:hover,
+    .btn-add-toggle:hover,
+    .btn-add-toggle.active {
       color: var(--gold);
       border-color: rgba(229, 196, 124, 0.4);
+    }
+
+    .btn-add-toggle.active {
+      background: var(--gold-dim);
     }
 
     /* Chronological Layout:
@@ -415,8 +434,12 @@
       margin-top: 9px;
       padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-      display: flex;
+      display: none;
       gap: 7px;
+    }
+
+    .card.show-add .card-footer {
+      display: flex;
     }
 
     .card.card-banner .card-footer {
@@ -949,6 +972,11 @@
             desc: 'Complete if any rhythm event is active this version.'
           },
           {
+            id: 'p-stygian',
+            title: 'Stygian Onslaught',
+            desc: 'Clear patch stages & Disturbance Outbreak (Primos, Dust of Enlightenment, bonus artifacts).'
+          },
+          {
             id: 'p-events',
             title: 'Limited-Time Events',
             desc: 'Complete flagship, minor, & Miliastra events before expiry (~2,200+ Primos).'
@@ -1204,6 +1232,8 @@
       showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
+    const openAddSections = new Set();
+
     function render() {
       const slots = {
         top: document.getElementById('slot-top'),
@@ -1215,13 +1245,20 @@
       const { msLeft } = getPeriodsAndCountdowns(state.server);
 
       for (const sec of DEFAULT_SECTIONS) {
-        const tasks = getAllTasksForSection(sec);
+        let tasks = getAllTasksForSection(sec);
+        if (sec.resetType === 'monthly-split') {
+          const m1 = tasks.filter(t => (t.group || 'monthly-1') !== 'monthly-16');
+          const m16 = tasks.filter(t => (t.group || 'monthly-1') === 'monthly-16');
+          tasks = [...m1, ...m16];
+        }
+
         const doneCount = tasks.filter(t => state.checked[t.id]).length;
         const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
         const isComplete = tasks.length > 0 && doneCount === tasks.length;
+        const isAddOpen = openAddSections.has(sec.id);
 
         const card = document.createElement('section');
-        card.className = `card${sec.banner ? ' card-banner' : ''}${isComplete ? ' complete' : ''}`;
+        card.className = `card${sec.banner ? ' card-banner' : ''}${isComplete ? ' complete' : ''}${isAddOpen ? ' show-add' : ''}`;
 
         let timerHtml = '';
         if (sec.resetType === 'daily') {
@@ -1243,7 +1280,10 @@
               </div>
               ${timerHtml}
             </div>
-            <button class="btn-reset-section" data-reset="${sec.id}">↺ Reset</button>
+            <div class="card-header-actions">
+              <button type="button" class="btn-add-toggle${isAddOpen ? ' active' : ''}" data-toggle-add="${sec.id}" title="Add custom ${sec.title.toLowerCase()} task" aria-expanded="${isAddOpen}">+</button>
+              <button type="button" class="btn-reset-section" data-reset="${sec.id}">↺ Reset</button>
+            </div>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <ul class="task-list"></ul>
@@ -1309,6 +1349,34 @@
           ul.appendChild(li);
         }
 
+        const toggleAddBtn = card.querySelector('[data-toggle-add]');
+        const addInputEl = card.querySelector('.add-input');
+
+        toggleAddBtn.addEventListener('click', () => {
+          if (openAddSections.has(sec.id)) {
+            openAddSections.delete(sec.id);
+            card.classList.remove('show-add');
+            toggleAddBtn.classList.remove('active');
+            toggleAddBtn.setAttribute('aria-expanded', 'false');
+          } else {
+            openAddSections.add(sec.id);
+            card.classList.add('show-add');
+            toggleAddBtn.classList.add('active');
+            toggleAddBtn.setAttribute('aria-expanded', 'true');
+            addInputEl.focus();
+          }
+        });
+
+        addInputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            openAddSections.delete(sec.id);
+            card.classList.remove('show-add');
+            toggleAddBtn.classList.remove('active');
+            toggleAddBtn.setAttribute('aria-expanded', 'false');
+            addInputEl.blur();
+          }
+        });
+
         card.querySelector('[data-reset]').addEventListener('click', () => clearSection(sec.id));
 
         card.querySelector('[data-add-form]').addEventListener('submit', (e) => {
@@ -1327,6 +1395,7 @@
             newTask.group = 'monthly-1';
           }
           state.customTasks[sec.id].push(newTask);
+          openAddSections.delete(sec.id);
           saveState();
           render();
           showToast(`Added to ${sec.title}`);
@@ -1337,10 +1406,12 @@
     }
 
     function updateTimersOnly() {
-      const changed = checkAutoResets(false);
-      if (changed) {
-        render();
-        return;
+      if (initialSyncDone || !loadSyncConfig()) {
+        const changed = checkAutoResets(false);
+        if (changed) {
+          render();
+          return;
+        }
       }
       const { msLeft } = getPeriodsAndCountdowns(state.server);
       document.querySelectorAll('[data-timer]').forEach(el => {
@@ -1389,6 +1460,7 @@
     });
 
     document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('Reset all checklists (including Per Patch)?')) return;
       state.checked = {};
       saveState();
       render();
@@ -1396,6 +1468,7 @@
     });
 
     document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
+      if (!confirm('Restore all default tasks and remove any custom tasks?')) return;
       state.deletedIds = [];
       state.customTasks = {};
       saveState();
@@ -1422,16 +1495,37 @@
     let pushTimer = null;
     let hasPendingPush = false;
     let isSyncing = false;
+    let initialSyncDone = false;
 
     function extractGistId(raw) {
       const trimmed = String(raw || '').trim();
       if (!trimmed) return null;
       const idPattern = /^[a-f0-9]{8,64}$/i;
+      const strongIdPattern = /^[a-f0-9]{20,64}$/i;
       if (idPattern.test(trimmed)) return trimmed;
-      const cleaned = trimmed.split('#')[0].split('?')[0];
-      const parts = cleaned.split('/').filter(Boolean);
-      for (let i = parts.length - 1; i >= 0; i--) {
-        if (idPattern.test(parts[i])) return parts[i];
+
+      let parts = [];
+      try {
+        const u = new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`);
+        parts = u.pathname.split('/').filter(Boolean);
+        const host = u.hostname.toLowerCase();
+        if (host === 'api.github.com' && parts[0] === 'gists' && parts[1] && idPattern.test(parts[1])) {
+          return parts[1];
+        }
+        if (host === 'gist.github.com' || host === 'gist.githubusercontent.com') {
+          if (parts.length >= 2 && idPattern.test(parts[1])) return parts[1];
+          if (parts.length >= 1 && idPattern.test(parts[0])) return parts[0];
+        }
+      } catch (e) {
+        const cleaned = trimmed.split('#')[0].split('?')[0];
+        parts = cleaned.split('/').filter(Boolean);
+      }
+
+      for (const seg of parts) {
+        if (strongIdPattern.test(seg)) return seg;
+      }
+      for (const seg of parts) {
+        if (idPattern.test(seg)) return seg;
       }
       return null;
     }
@@ -1544,7 +1638,10 @@
       pushTimer = null;
 
       const seqAtStart = localMutationSeq;
-      if (!keepalive) {
+      if (keepalive) {
+        // Optimistically clear to avoid duplicate flushes on visibilitychange + pagehide
+        hasPendingPush = false;
+      } else {
         isSyncing = true;
         setSyncStatus('syncing');
       }
@@ -1614,6 +1711,10 @@
 
       if (!navigator.onLine) {
         setSyncStatus('offline');
+        if (!initialSyncDone) {
+          initialSyncDone = true;
+          if (checkAutoResets(false)) render();
+        }
         return false;
       }
 
@@ -1638,12 +1739,20 @@
         if (res.status === 401 || res.status === 403 || res.status === 404) {
           setSyncStatus('error', 'check Gist ID or Token');
           showToast('Sync failed: check Gist ID or Token');
+          if (!initialSyncDone) {
+            initialSyncDone = true;
+            if (checkAutoResets(false)) render();
+          }
           return false;
         }
 
         if (!res.ok) {
           setSyncStatus('error', `HTTP ${res.status}`);
           if (!silent) showToast(`Sync failed (HTTP ${res.status})`);
+          if (!initialSyncDone) {
+            initialSyncDone = true;
+            if (checkAutoResets(false)) render();
+          }
           return false;
         }
 
@@ -1665,10 +1774,13 @@
         if (localMutationSeq !== seqAtStart) {
           shouldPushAfter = true;
         } else if (remoteIsEmpty) {
+          if (checkAutoResets(false)) render();
           if (!state.updatedAt) {
             state.updatedAt = Date.now();
             saveState(false);
           }
+          clearTimeout(pushTimer);
+          pushTimer = null;
           shouldPushAfter = true;
         } else {
           const remoteUpdated = typeof remote.updatedAt === 'number' ? remote.updatedAt : 0;
@@ -1691,19 +1803,35 @@
               if (!silent) showToast('Synced latest state from Gist');
             }
           } else if (localUpdated > remoteUpdated) {
+            if (checkAutoResets(false)) render();
+            clearTimeout(pushTimer);
+            pushTimer = null;
             shouldPushAfter = true;
           } else {
-            lastSyncAt = Date.now();
-            setSyncStatus('synced');
-            if (!silent) showToast('Already up to date');
+            const didReset = checkAutoResets(false);
+            if (didReset) {
+              render();
+              clearTimeout(pushTimer);
+              pushTimer = null;
+              shouldPushAfter = true;
+            } else {
+              lastSyncAt = Date.now();
+              setSyncStatus('synced');
+              if (!silent) showToast('Already up to date');
+            }
           }
         }
       } catch (err) {
         setSyncStatus('offline');
         if (!silent) showToast('Offline — using local checklist');
+        if (!initialSyncDone) {
+          initialSyncDone = true;
+          if (checkAutoResets(false)) render();
+        }
         return false;
       } finally {
         isSyncing = false;
+        initialSyncDone = true;
       }
 
       if (shouldPushAfter) {
@@ -1816,6 +1944,30 @@
       showToast('Sync disconnected (local progress kept)');
     });
 
+    // Keep multiple tabs open on the same browser in sync instantaneously
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const incoming = normalizeState(JSON.parse(e.newValue));
+          if ((incoming.updatedAt || 0) >= (state.updatedAt || 0)) {
+            state = incoming;
+            serverSelect.value = state.server || 'local';
+            syncAutoResetUI();
+            render();
+          }
+        } catch (err) {}
+      } else if (e.key === SYNC_CONFIG_KEY) {
+        if (!loadSyncConfig()) {
+          clearTimeout(pushTimer);
+          pushTimer = null;
+          hasPendingPush = false;
+          setSyncStatus('unconfigured');
+        } else {
+          pullFromGist({ silent: true });
+        }
+      }
+    });
+
     document.addEventListener('visibilitychange', () => {
       if (!loadSyncConfig()) return;
       if (document.visibilityState === 'hidden') {
@@ -1852,14 +2004,16 @@
 
     // ---- Init ----
     const configuredFromHash = applyHashAutoConfig();
-    checkAutoResets(false);
-    render();
-    setInterval(updateTimersOnly, 1000);
-
     if (loadSyncConfig()) {
+      render();
+      setInterval(updateTimersOnly, 1000);
       if (configuredFromHash) showToast('Sync configured from URL hash');
       pullFromGist({ silent: true });
     } else {
+      initialSyncDone = true;
+      checkAutoResets(false);
+      render();
+      setInterval(updateTimersOnly, 1000);
       setSyncStatus('unconfigured');
     }
   </script>
