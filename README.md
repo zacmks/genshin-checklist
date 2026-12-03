@@ -7,9 +7,9 @@ A lightweight, single-file Daily / Weekly / Monthly / Per-Patch checklist for *G
 ## Features
 
 - **Single self-contained HTML file** ([`index.html`](./index.html)) — zero build step, zero external dependencies; works on GitHub Pages or directly offline via `file://`.
-- **Chronological single-screen layout:** `Original Resin` + `Daily` on top, `Weekly` + `Parametric Transformer` on the left, `Monthly & Bi-Weekly` + `Per Patch` on the right.
+- **Chronological single-screen layout:** `Original Resin` + `Daily` on top, `Weekly` (with integrated `Parametric Transformer`) on the left, `Monthly & Bi-Weekly` + `Per Patch` on the right.
 - **Original Resin Refill Tracker:** Enter current Resin (`0–200`) for a live countdown (`1` per 8 minutes, cap `200`, local clock completion time) synced across devices via UTC timestamps.
-- **Parametric Transformer Cooldown Card:** Dedicated rolling **6d 22h** UTC countdown independent of the Monday weekly reset, with 1-click **Used Now** and manual remaining-time **Set** controls synced via Gist.
+- **Parametric Transformer Rolling Cooldown:** Pinned at the top of `Weekly` with an independent **6d 22h** rolling UTC countdown that auto-unchecks when ready, survives Monday resets, and includes an inline **Set** drawer synced via Gist.
 - **04:00 Server Reset Countdowns & Auto-Reset:** Supports Local Time, America (UTC-5), Europe (UTC+1), and Asia/TW-HK-MO (UTC+8), with independent auto-resets for the 1st and 16th of the month.
 - **Custom Tasks:** Add or hide tasks per section, or restore defaults anytime.
 - **Offline-First + Optional GitHub Secret Gist Sync:** Progress is always saved immediately to browser `localStorage` (`genshin_checklist_v1`). Optionally connect a Secret GitHub Gist to sync progress across devices/browsers with zero server setup.

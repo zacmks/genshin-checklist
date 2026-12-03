@@ -14,22 +14,19 @@ A clean, low-maintenance checklist for quick logins and essential rewards.
 
 ---
 
-## 🗓️ Weekly (Resets Monday 04:00)
+## 🗓️ Weekly (6d 22h Rolling & Monday 04:00)
 
-- [ ] **Escoffier Cooking**: Cook your **10 weekly dishes** with Escoffier's Cooking Mek.
-- [ ] **Buy Omni-Ubiquity Nets**: Buy 5 nets from Wakamurasaki in Inazuma.
-- [ ] **Buy Transient Resin**: From Tubby's Realm Depot in the Teapot (expires in ~14 days).
-  - [ ] **Use or Save (< 7 days left)**: Save for **Stygian Onslaught (SO)** if Outbreak opens this week; otherwise consume before Monday reset.
-- [ ] **Capture Animals with Linnea**: Use Linnea's passive to capture wild critters.
-- [ ] **3 Half-Price Weekly Bosses**: 30 Resin each (talent mats, billets, dream solvent).
-- [ ] **Genius Invokation TCG**: 4 Guest Challenges at The Cat's Tail (Lucky Coins & EXP).
-- [ ] **Miliastra Weekly Quests**: Complete weekly Miliastra tasks/challenges.
-
----
-
-## ⚙️ Parametric Transformer (6d 22h Rolling Cooldown)
-
-- [ ] **Parametric Transformer**: Place gadget in the overworld and feed 150 materials *(6 days 22 hours real-time rolling cooldown from use — independent of Monday reset)*.
+- [ ] **Rolling Cooldown (6d 22h)**:
+  - **Parametric Transformer**: Place gadget in the overworld and feed 150 materials *(independent 6 days 22 hours rolling cooldown from use)*.
+- [ ] **Monday 04:00 Reset**:
+  - **Escoffier Cooking**: Cook your **10 weekly dishes** with Escoffier's Cooking Mek.
+  - **Buy Omni-Ubiquity Nets**: Buy 5 nets from Wakamurasaki in Inazuma.
+  - **Buy Transient Resin**: From Tubby's Realm Depot in the Teapot (expires in ~14 days).
+    - **Use or Save (< 7 days left)**: Save for **Stygian Onslaught (SO)** if Outbreak opens this week; otherwise consume before Monday reset.
+  - **Capture Animals with Linnea**: Use Linnea's passive to capture wild critters.
+  - **3 Half-Price Weekly Bosses**: 30 Resin each (talent mats, billets, dream solvent).
+  - **Genius Invokation TCG**: 4 Guest Challenges at The Cat's Tail (Lucky Coins & EXP).
+  - **Miliastra Weekly Quests**: Complete weekly Miliastra tasks/challenges.
 
 ---
 
