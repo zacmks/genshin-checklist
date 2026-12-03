@@ -918,6 +918,11 @@
       color: var(--gold);
     }
 
+    .task-item.parametric-item {
+      flex-wrap: wrap;
+      row-gap: 7px;
+    }
+
     .task-item.parametric-item[data-status="ready"] {
       border-color: rgba(229, 196, 124, 0.28);
       background: rgba(229, 196, 124, 0.045);
@@ -945,6 +950,26 @@
     .parametric-set-toggle {
       flex-shrink: 0;
       align-self: center;
+    }
+
+    .parametric-track {
+      flex: 0 0 100%;
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .parametric-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), #f3dfa8);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .task-item.parametric-item[data-status="cooldown"] .parametric-fill {
+      background: linear-gradient(90deg, #38bdf8, var(--cyan));
     }
 
     .parametric-set-row {
@@ -1629,6 +1654,7 @@
               }</div>
             </div>
             <button type="button" id="parametricSetToggle" class="btn-add-toggle parametric-set-toggle${parametricSetOpen ? ' active' : ''}" title="Manually set remaining cooldown" aria-expanded="${parametricSetOpen}">Set</button>
+            <div class="parametric-track"><div id="parametricFill" class="parametric-fill" style="width:${pInfo.pct}%"></div></div>
           `;
 
           const pSetRowEl = document.createElement('li');
@@ -2009,16 +2035,21 @@
 
     function computeParametricStatus(nowMs = Date.now()) {
       if (!state.parametric || !state.parametric.readyAt) {
-        return { isReady: true, remainingMs: 0 };
+        return { isReady: true, remainingMs: 0, pct: 100 };
       }
       const remainingMs = state.parametric.readyAt - nowMs;
       if (remainingMs <= 0) {
-        return { isReady: true, remainingMs: 0 };
+        return { isReady: true, remainingMs: 0, pct: 100 };
       }
+      const pct = Math.max(
+        0,
+        Math.min(100, Math.round(((PARAMETRIC_COOLDOWN_MS - remainingMs) / PARAMETRIC_COOLDOWN_MS) * 100))
+      );
       return {
         isReady: false,
         remainingMs,
-        readyAt: state.parametric.readyAt
+        readyAt: state.parametric.readyAt,
+        pct
       };
     }
 
@@ -2030,7 +2061,9 @@
       }
       const timerEl = document.getElementById('parametricGroupTimer');
       const descEl = document.getElementById('parametricDesc');
+      const fillEl = document.getElementById('parametricFill');
       if (!timerEl || !descEl) return;
+      if (fillEl) fillEl.style.width = `${info.pct}%`;
       if (info.isReady) {
         timerEl.innerHTML = '<strong class="ready-text">Ready</strong>';
         descEl.innerHTML = 'Place gadget &amp; feed 150 materials — click to start 6d 22h timer.';
