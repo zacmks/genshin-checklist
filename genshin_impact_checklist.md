@@ -23,8 +23,13 @@ A clean, low-maintenance checklist for quick logins and essential rewards.
 - [ ] **Capture Animals with Linnea**: Use Linnea's passive to capture wild critters.
 - [ ] **3 Half-Price Weekly Bosses**: 30 Resin each (talent mats, billets, dream solvent).
 - [ ] **Genius Invokation TCG**: 4 Guest Challenges at The Cat's Tail (Lucky Coins & EXP).
-- [ ] **Parametric Transformer**: Place gadget in the world and feed 150 materials (7-day cooldown).
 - [ ] **Miliastra Weekly Quests**: Complete weekly Miliastra tasks/challenges.
+
+---
+
+## ⚙️ Parametric Transformer (6d 22h Rolling Cooldown)
+
+- [ ] **Parametric Transformer**: Place gadget in the overworld and feed 150 materials *(6 days 22 hours real-time rolling cooldown from use — independent of Monday reset)*.
 
 ---
 

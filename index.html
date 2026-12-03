@@ -163,9 +163,9 @@
     }
 
     /* Chronological Layout:
-       Top Banner: Daily (2-col tasks)
-       Bottom Left: Weekly (9 items)
-       Bottom Right: Monthly (3 items) + Per Patch (6 items) = 9 items */
+       Top Banner: Original Resin bar + Daily (2-col tasks)
+       Bottom Left: Weekly (8 items) + Parametric Transformer card
+       Bottom Right: Monthly (3 items) + Per Patch (6 items) */
     .board {
       display: flex;
       flex-direction: column;
@@ -912,6 +912,80 @@
       border-color: rgba(248, 113, 113, 0.35);
       background: rgba(248, 113, 113, 0.1);
     }
+
+    /* ---- Parametric Transformer Card ---- */
+    .parametric-card[data-status="ready"] {
+      border-color: rgba(229, 196, 124, 0.42);
+    }
+
+    .parametric-card[data-status="cooldown"] .badge {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .parametric-card[data-status="cooldown"] .progress-fill {
+      background: linear-gradient(90deg, #38bdf8, var(--cyan));
+    }
+
+    .parametric-desc {
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .parametric-desc strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .parametric-set-form {
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .parametric-num-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .parametric-num-input {
+      width: 58px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      padding: 5px 7px;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .parametric-num-input:focus {
+      border-color: rgba(229, 196, 124, 0.5);
+    }
+
+    .parametric-used-btn {
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 7px;
+    }
+
+    .parametric-card[data-status="cooldown"] .parametric-used-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--card-border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .parametric-card[data-status="cooldown"] .parametric-used-btn:hover {
+      color: var(--gold);
+      border-color: rgba(229, 196, 124, 0.4);
+    }
   </style>
 </head>
 <body>
@@ -962,7 +1036,39 @@
       </section>
       <div id="slot-top"></div>
       <div class="board-columns">
-        <div class="board-col" id="slot-left"></div>
+        <div class="board-col">
+          <div class="board-col" id="slot-left"></div>
+          <section id="parametricCard" class="card parametric-card" data-status="ready" aria-label="Parametric Transformer Cooldown">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <div class="card-title">
+                  <span>⚙️ Parametric Transformer</span>
+                  <span id="parametricBadge" class="badge">Ready</span>
+                </div>
+                <span id="parametricTimer" class="timer">6d 22h rolling cooldown</span>
+              </div>
+              <div class="card-header-actions">
+                <button type="button" id="parametricUsedBtn" class="btn-add parametric-used-btn" title="Start 6d 22h rolling cooldown from now">Used Now</button>
+                <button type="button" id="parametricSetToggle" class="btn-add-toggle" title="Manually set remaining cooldown" aria-expanded="false">Set</button>
+              </div>
+            </div>
+            <div class="progress-track"><div id="parametricFill" class="progress-fill" style="width:100%"></div></div>
+            <div id="parametricDesc" class="parametric-desc">Place gadget in the overworld &amp; feed 150 materials (6d 22h cooldown).</div>
+            <form id="parametricSetForm" class="card-footer parametric-set-form" autocomplete="off">
+              <label class="parametric-num-group" for="parametricDaysInput">
+                <span>Left:</span>
+                <input id="parametricDaysInput" name="parametric-days" type="number" min="0" max="6" step="1" inputmode="numeric" aria-label="Days remaining (0 to 6)" class="parametric-num-input" placeholder="0" />
+                <span>d</span>
+              </label>
+              <label class="parametric-num-group" for="parametricHoursInput">
+                <input id="parametricHoursInput" name="parametric-hours" type="number" min="0" max="23" step="1" inputmode="numeric" aria-label="Hours remaining (0 to 23)" class="parametric-num-input" placeholder="0" />
+                <span>h</span>
+              </label>
+              <button type="submit" class="btn-add">Apply</button>
+              <button type="button" id="parametricReadyBtn" class="btn-reset-section" style="margin-left:auto;" title="Mark Parametric Transformer as ready now">Ready Now</button>
+            </form>
+          </section>
+        </div>
         <div class="board-col" id="slot-right"></div>
       </div>
     </main>
@@ -1019,6 +1125,7 @@
     const SYNC_FOCUS_MIN_INTERVAL_MS = 10000;
     const RESIN_MAX = 200;
     const RESIN_REGEN_MS = 8 * 60 * 1000;
+    const PARAMETRIC_COOLDOWN_MS = (6 * 24 + 22) * 3600 * 1000;
 
     const DEFAULT_SECTIONS = [
       {
@@ -1085,11 +1192,6 @@
             id: 'w-tcg',
             title: 'Genius Invokation TCG',
             desc: '4 Guest Challenges at The Cat’s Tail (Lucky Coins & EXP).'
-          },
-          {
-            id: 'w-parametric',
-            title: 'Parametric Transformer',
-            desc: 'Place gadget in the overworld and feed 150 materials (7-day cooldown).'
           },
           {
             id: 'w-miliastra',
@@ -1186,6 +1288,7 @@
         server: 'local',
         lastPeriods: {},
         resin: null,
+        parametric: null,
         updatedAt: 0
       };
       if (!parsed || typeof parsed !== 'object') return base;
@@ -1224,6 +1327,17 @@
         base.resin = {
           value: Math.max(0, Math.min(RESIN_MAX, Math.floor(parsed.resin.value))),
           at: parsed.resin.at
+        };
+      }
+      if (
+        parsed.parametric &&
+        typeof parsed.parametric === 'object' &&
+        typeof parsed.parametric.readyAt === 'number' &&
+        Number.isFinite(parsed.parametric.readyAt) &&
+        parsed.parametric.readyAt > 0
+      ) {
+        base.parametric = {
+          readyAt: parsed.parametric.readyAt
         };
       }
       if (typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt) && parsed.updatedAt >= 0) {
@@ -1614,6 +1728,7 @@
         slots[sec.slot].appendChild(card);
       }
       updateResinUI();
+      updateParametricUI();
     }
 
     // ---- Original Resin Refill Tracker (1 per 8m, Cap 200, UTC epoch basis) ----
@@ -1739,6 +1854,155 @@
       showToast('Resin tracker cleared');
     });
 
+    // ---- Parametric Transformer Cooldown Tracker (6d 22h rolling UTC timer) ----
+    const parametricCardEl = document.getElementById('parametricCard');
+    const parametricBadgeEl = document.getElementById('parametricBadge');
+    const parametricTimerEl = document.getElementById('parametricTimer');
+    const parametricFillEl = document.getElementById('parametricFill');
+    const parametricDescEl = document.getElementById('parametricDesc');
+    const parametricUsedBtn = document.getElementById('parametricUsedBtn');
+    const parametricSetToggleEl = document.getElementById('parametricSetToggle');
+    const parametricSetFormEl = document.getElementById('parametricSetForm');
+    const parametricDaysInputEl = document.getElementById('parametricDaysInput');
+    const parametricHoursInputEl = document.getElementById('parametricHoursInput');
+    const parametricReadyBtn = document.getElementById('parametricReadyBtn');
+
+    function formatLocalDateTime(ts) {
+      const d = new Date(ts);
+      const now = new Date();
+      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      const sameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+      if (sameDay) return `Today ${timeStr}`;
+      const dateStr = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+      return `${dateStr}, ${timeStr}`;
+    }
+
+    function computeParametricStatus(nowMs = Date.now()) {
+      if (!state.parametric || !state.parametric.readyAt) {
+        return { isReady: true, remainingMs: 0, pct: 100 };
+      }
+      const remainingMs = state.parametric.readyAt - nowMs;
+      if (remainingMs <= 0) {
+        return { isReady: true, remainingMs: 0, pct: 100 };
+      }
+      const pct = Math.max(
+        0,
+        Math.min(100, Math.round(((PARAMETRIC_COOLDOWN_MS - remainingMs) / PARAMETRIC_COOLDOWN_MS) * 100))
+      );
+      return {
+        isReady: false,
+        remainingMs,
+        readyAt: state.parametric.readyAt,
+        pct
+      };
+    }
+
+    function updateParametricUI() {
+      const info = computeParametricStatus();
+      if (info.isReady) {
+        parametricCardEl.setAttribute('data-status', 'ready');
+        parametricBadgeEl.textContent = 'Ready';
+        parametricTimerEl.textContent = '6d 22h rolling cooldown';
+        parametricFillEl.style.width = '100%';
+        parametricDescEl.innerHTML = 'Place gadget in the overworld &amp; feed 150 materials (6d 22h cooldown).';
+      } else {
+        parametricCardEl.setAttribute('data-status', 'cooldown');
+        parametricBadgeEl.textContent = 'Cooldown';
+        parametricTimerEl.innerHTML = `Ready in <strong>${formatCountdown(info.remainingMs)}</strong>`;
+        parametricFillEl.style.width = `${info.pct}%`;
+        parametricDescEl.innerHTML =
+          `Available <strong>${escapeHtml(formatLocalDateTime(info.readyAt))}</strong> • feeds 150 materials (6d 22h cooldown).`;
+      }
+    }
+
+    function setParametricFormOpen(open) {
+      parametricCardEl.classList.toggle('show-add', open);
+      parametricSetToggleEl.classList.toggle('active', open);
+      parametricSetToggleEl.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const info = computeParametricStatus();
+        if (!info.isReady) {
+          const totalHours = Math.floor(info.remainingMs / 3600000);
+          parametricDaysInputEl.value = String(Math.floor(totalHours / 24));
+          parametricHoursInputEl.value = String(totalHours % 24);
+        } else {
+          parametricDaysInputEl.value = '';
+          parametricHoursInputEl.value = '';
+        }
+        parametricDaysInputEl.focus();
+      }
+    }
+
+    parametricUsedBtn.addEventListener('click', () => {
+      const info = computeParametricStatus();
+      if (!info.isReady && info.remainingMs > 3600 * 1000) {
+        if (!confirm(`Parametric Transformer still has ${formatCountdown(info.remainingMs)} left. Restart the 6d 22h cooldown from now?`)) {
+          return;
+        }
+      }
+      state.parametric = { readyAt: Date.now() + PARAMETRIC_COOLDOWN_MS };
+      setParametricFormOpen(false);
+      saveState();
+      updateParametricUI();
+      showToast('Parametric Transformer cooldown started (6d 22h)');
+    });
+
+    parametricSetToggleEl.addEventListener('click', () => {
+      const isOpen = parametricCardEl.classList.contains('show-add');
+      setParametricFormOpen(!isOpen);
+    });
+
+    [parametricDaysInputEl, parametricHoursInputEl].forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setParametricFormOpen(false);
+        }
+      });
+    });
+
+    parametricSetFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawDays = parametricDaysInputEl.value.trim();
+      const rawHours = parametricHoursInputEl.value.trim();
+      if (rawDays === '' && rawHours === '') {
+        parametricDaysInputEl.focus();
+        return;
+      }
+      const days = rawDays === '' ? 0 : Number(rawDays);
+      const hours = rawHours === '' ? 0 : Number(rawHours);
+      if (!Number.isFinite(days) || days < 0 || days > 6 || !Number.isFinite(hours) || hours < 0 || hours > 23) {
+        showToast('Enter 0–6 days and 0–23 hours remaining');
+        parametricDaysInputEl.focus();
+        return;
+      }
+      const rawMs = (Math.floor(days) * 24 + Math.floor(hours)) * 3600 * 1000;
+      const totalMs = Math.min(PARAMETRIC_COOLDOWN_MS, rawMs);
+      if (totalMs <= 0) {
+        state.parametric = null;
+        setParametricFormOpen(false);
+        saveState();
+        updateParametricUI();
+        showToast('Parametric Transformer marked Ready');
+        return;
+      }
+      state.parametric = { readyAt: Date.now() + totalMs };
+      setParametricFormOpen(false);
+      saveState();
+      updateParametricUI();
+      showToast(`Parametric Transformer set (${formatCountdown(totalMs)} left)`);
+    });
+
+    parametricReadyBtn.addEventListener('click', () => {
+      state.parametric = null;
+      setParametricFormOpen(false);
+      saveState();
+      updateParametricUI();
+      showToast('Parametric Transformer marked Ready');
+    });
+
     function updateTimersOnly() {
       if (initialSyncDone || !loadSyncConfig()) {
         const changed = checkAutoResets(false);
@@ -1755,6 +2019,7 @@
         }
       });
       updateResinUI();
+      updateParametricUI();
     }
 
     function escapeHtml(str) {
