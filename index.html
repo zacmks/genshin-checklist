@@ -758,6 +758,19 @@
       transition: border-color 0.2s ease;
     }
 
+    @media (min-width: 721px) {
+      .card.card-banner .task-list {
+        align-items: stretch;
+      }
+
+      .daily-pair:has(> .task-item) {
+        display: grid;
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+      }
+    }
+
     .daily-pair:has(.resin-bar[data-level="warn"]) {
       border-color: rgba(251, 191, 36, 0.36);
     }
