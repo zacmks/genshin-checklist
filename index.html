@@ -163,7 +163,7 @@
     }
 
     /* Chronological Layout:
-       Top Banner: Original Resin bar + Daily (2-col tasks)
+       Top Banner: Original Resin + Furnishing bars + Daily (2-col tasks)
        Bottom Left: Weekly (Parametric 6d 22h + 8 Monday items)
        Bottom Right: Monthly (3 items) + Per Patch (6 items) */
     .board {
@@ -913,6 +913,111 @@
       background: rgba(248, 113, 113, 0.1);
     }
 
+    /* ---- Furnishing Craft Timer Bar ---- */
+    .furnishing-bar {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      transition: border-color 0.2s ease;
+    }
+
+    .furnishing-bar[data-status="ready"] {
+      border-color: rgba(229, 196, 124, 0.45);
+    }
+
+    .furnishing-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .furnishing-bar[data-status="crafting"] .furnishing-badge {
+      background: rgba(103, 212, 232, 0.14);
+      color: var(--cyan);
+    }
+
+    .furnishing-bar[data-status="ready"] .furnishing-badge {
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .furnishing-bar[data-status="ready"] .resin-meta strong {
+      color: var(--gold);
+    }
+
+    .furnishing-bar[data-status="ready"] .resin-fill {
+      background: linear-gradient(90deg, var(--gold), #f3dfa8);
+    }
+
+    .furnishing-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-preset {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 7px;
+    }
+
+    .btn-preset:hover {
+      color: var(--cyan);
+      border-color: rgba(103, 212, 232, 0.42);
+      background: rgba(103, 212, 232, 0.1);
+    }
+
+    .btn-preset.active {
+      color: var(--cyan);
+      border-color: rgba(103, 212, 232, 0.45);
+      background: rgba(103, 212, 232, 0.14);
+    }
+
+    .furnishing-claim-btn {
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 7px;
+      background: var(--gold-dim);
+      border-color: rgba(229, 196, 124, 0.35);
+      color: var(--gold);
+    }
+
+    .furnishing-claim-btn:hover {
+      background: rgba(229, 196, 124, 0.24);
+    }
+
+    .furnishing-set-form {
+      display: none;
+      flex: 0 0 100%;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .furnishing-bar.show-set .furnishing-set-form {
+      display: flex;
+    }
+
     /* ---- Parametric Transformer (Integrated in Weekly) ---- */
     .sub-group-timer strong.ready-text {
       color: var(--gold);
@@ -1063,6 +1168,43 @@
           <button type="button" id="resinClearBtn" class="resin-clear-btn" title="Clear Resin tracker" hidden>✕</button>
         </form>
       </section>
+      <section id="furnishingBar" class="furnishing-bar" data-status="idle" aria-label="Serenitea Pot Furnishing Craft Timer">
+        <div class="resin-left">
+          <span class="resin-title">
+            <svg class="resin-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 11.5a6.5 6.5 0 0 1 13 0v1a6.5 6.5 0 0 1-13 0v-1Z" fill="#e5c47c" opacity="0.9"/>
+              <path d="M9.5 4.5h4a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2ZM18 10h1.5a2.2 2.2 0 0 1 0 4.4H18M5.2 12.2 3 10.5" stroke="#e5c47c" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            </svg>
+            Furnishing
+          </span>
+          <span id="furnishingBadge" class="furnishing-badge">Idle</span>
+        </div>
+        <div class="resin-mid">
+          <div id="furnishingMeta" class="resin-meta">Start craft timer (2★ 12h • 3★ 14h • 4★ 16h) or Set remaining</div>
+          <div class="resin-track"><div id="furnishingFill" class="resin-fill"></div></div>
+        </div>
+        <div class="furnishing-controls">
+          <button type="button" class="btn-preset" data-furnish-hours="12" title="Start 2★ Furnishing timer (12h)">12h</button>
+          <button type="button" class="btn-preset" data-furnish-hours="14" title="Start 3★ Furnishing timer (14h)">14h</button>
+          <button type="button" class="btn-preset" data-furnish-hours="16" title="Start 4★ Furnishing timer (16h)">16h</button>
+          <button type="button" id="furnishingSetToggle" class="btn-add-toggle" title="Manually set remaining craft time" aria-expanded="false">Set</button>
+          <button type="button" id="furnishingClaimBtn" class="furnishing-claim-btn" title="Mark furnishing claimed and clear timer" hidden>Claim</button>
+          <button type="button" id="furnishingClearBtn" class="resin-clear-btn" title="Clear furnishing timer" hidden>✕</button>
+        </div>
+        <form id="furnishingSetForm" class="furnishing-set-form" autocomplete="off">
+          <label class="parametric-num-group" for="furnishingHoursInput">
+            <span>Left:</span>
+            <input id="furnishingHoursInput" name="furnishing-hours" type="number" min="0" max="16" step="1" inputmode="numeric" aria-label="Hours remaining (0 to 16)" class="parametric-num-input" placeholder="0" />
+            <span>h</span>
+          </label>
+          <label class="parametric-num-group" for="furnishingMinsInput">
+            <input id="furnishingMinsInput" name="furnishing-mins" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="Minutes remaining (0 to 59)" class="parametric-num-input" placeholder="0" />
+            <span>m</span>
+          </label>
+          <button type="submit" class="btn-add">Apply</button>
+          <button type="button" id="furnishingResetBtn" class="btn-reset-section" style="margin-left:auto;" title="Clear furnishing timer back to idle">Clear</button>
+        </form>
+      </section>
       <div id="slot-top"></div>
       <div class="board-columns">
         <div class="board-col" id="slot-left"></div>
@@ -1123,6 +1265,7 @@
     const RESIN_MAX = 200;
     const RESIN_REGEN_MS = 8 * 60 * 1000;
     const PARAMETRIC_COOLDOWN_MS = (6 * 24 + 22) * 3600 * 1000;
+    const FURNISHING_MAX_MS = 16 * 3600 * 1000;
 
     const DEFAULT_SECTIONS = [
       {
@@ -1286,6 +1429,7 @@
         lastPeriods: {},
         resin: null,
         parametric: null,
+        furnishing: null,
         updatedAt: 0
       };
       if (!parsed || typeof parsed !== 'object') return base;
@@ -1335,6 +1479,24 @@
       ) {
         base.parametric = {
           readyAt: parsed.parametric.readyAt
+        };
+      }
+      if (
+        parsed.furnishing &&
+        typeof parsed.furnishing === 'object' &&
+        typeof parsed.furnishing.readyAt === 'number' &&
+        Number.isFinite(parsed.furnishing.readyAt) &&
+        parsed.furnishing.readyAt > 0
+      ) {
+        const dur =
+          typeof parsed.furnishing.durationMs === 'number' &&
+          Number.isFinite(parsed.furnishing.durationMs) &&
+          parsed.furnishing.durationMs > 0
+            ? Math.min(FURNISHING_MAX_MS, parsed.furnishing.durationMs)
+            : FURNISHING_MAX_MS;
+        base.furnishing = {
+          readyAt: parsed.furnishing.readyAt,
+          durationMs: dur
         };
       }
       if (typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt) && parsed.updatedAt >= 0) {
@@ -1894,6 +2056,7 @@
         slots[sec.slot].appendChild(card);
       }
       updateResinUI();
+      updateFurnishingUI();
     }
 
     // ---- Original Resin Refill Tracker (1 per 8m, Cap 200, UTC epoch basis) ----
@@ -2019,6 +2182,178 @@
       showToast('Resin tracker cleared');
     });
 
+    // ---- Serenitea Pot Furnishing Craft Timer (12h / 14h / 16h, UTC epoch basis) ----
+    const furnishingBarEl = document.getElementById('furnishingBar');
+    const furnishingBadgeEl = document.getElementById('furnishingBadge');
+    const furnishingMetaEl = document.getElementById('furnishingMeta');
+    const furnishingFillEl = document.getElementById('furnishingFill');
+    const furnishingPresetBtns = Array.from(document.querySelectorAll('[data-furnish-hours]'));
+    const furnishingSetToggleEl = document.getElementById('furnishingSetToggle');
+    const furnishingClaimBtn = document.getElementById('furnishingClaimBtn');
+    const furnishingClearBtn = document.getElementById('furnishingClearBtn');
+    const furnishingSetFormEl = document.getElementById('furnishingSetForm');
+    const furnishingHoursInputEl = document.getElementById('furnishingHoursInput');
+    const furnishingMinsInputEl = document.getElementById('furnishingMinsInput');
+    const furnishingResetBtn = document.getElementById('furnishingResetBtn');
+
+    function computeFurnishingStatus(nowMs = Date.now()) {
+      if (!state.furnishing || !state.furnishing.readyAt) {
+        return { status: 'idle', remainingMs: 0, pct: 0, durationMs: 0 };
+      }
+      const durationMs =
+        state.furnishing.durationMs && state.furnishing.durationMs > 0
+          ? state.furnishing.durationMs
+          : FURNISHING_MAX_MS;
+      const remainingMs = state.furnishing.readyAt - nowMs;
+      if (remainingMs <= 0) {
+        return { status: 'ready', remainingMs: 0, pct: 100, readyAt: state.furnishing.readyAt, durationMs };
+      }
+      const pct = Math.max(
+        0,
+        Math.min(100, Math.round(((durationMs - remainingMs) / durationMs) * 100))
+      );
+      return {
+        status: 'crafting',
+        remainingMs,
+        readyAt: state.furnishing.readyAt,
+        durationMs,
+        pct
+      };
+    }
+
+    function updateFurnishingUI() {
+      const info = computeFurnishingStatus();
+      furnishingBarEl.setAttribute('data-status', info.status);
+      furnishingFillEl.style.width = `${info.pct}%`;
+
+      furnishingPresetBtns.forEach(btn => {
+        const hrs = Number(btn.getAttribute('data-furnish-hours'));
+        const isActive = info.status === 'crafting' && info.durationMs === hrs * 3600 * 1000;
+        btn.classList.toggle('active', isActive);
+      });
+
+      if (info.status === 'idle') {
+        furnishingBadgeEl.textContent = 'Idle';
+        furnishingMetaEl.textContent = 'Start craft timer (2★ 12h • 3★ 14h • 4★ 16h) or Set remaining';
+        furnishingClaimBtn.hidden = true;
+        furnishingClearBtn.hidden = true;
+      } else if (info.status === 'ready') {
+        furnishingBadgeEl.textContent = 'Ready!';
+        furnishingMetaEl.innerHTML = '<span><strong>Ready to claim</strong> in Serenitea Pot</span>';
+        furnishingClaimBtn.hidden = false;
+        furnishingClearBtn.hidden = true;
+      } else {
+        const tierHrs = Math.round(info.durationMs / 3600000);
+        furnishingBadgeEl.textContent = [12, 14, 16].includes(tierHrs) ? `${tierHrs}h` : 'Crafting';
+        furnishingMetaEl.innerHTML =
+          `<span>Done in <strong>${formatHoursMinSec(info.remainingMs)}</strong> (${escapeHtml(formatLocalClock(info.readyAt))})</span>`;
+        furnishingClaimBtn.hidden = true;
+        furnishingClearBtn.hidden = false;
+      }
+    }
+
+    function setFurnishingFormOpen(open) {
+      furnishingBarEl.classList.toggle('show-set', open);
+      furnishingSetToggleEl.classList.toggle('active', open);
+      furnishingSetToggleEl.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const info = computeFurnishingStatus();
+        if (info.status === 'crafting') {
+          const totalMins = Math.min(16 * 60, Math.ceil(info.remainingMs / 60000));
+          furnishingHoursInputEl.value = String(Math.floor(totalMins / 60));
+          furnishingMinsInputEl.value = String(totalMins % 60);
+        } else {
+          furnishingHoursInputEl.value = '';
+          furnishingMinsInputEl.value = '';
+        }
+        furnishingHoursInputEl.focus();
+      }
+    }
+
+    furnishingPresetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hrs = Number(btn.getAttribute('data-furnish-hours'));
+        const durationMs = hrs * 3600 * 1000;
+        const starLabel = hrs === 12 ? '2★' : hrs === 14 ? '3★' : '4★';
+        state.furnishing = {
+          readyAt: Date.now() + durationMs,
+          durationMs
+        };
+        setFurnishingFormOpen(false);
+        saveState();
+        updateFurnishingUI();
+        showToast(`Furnishing timer started: ${hrs}h (${starLabel})`);
+      });
+    });
+
+    furnishingSetToggleEl.addEventListener('click', () => {
+      const isOpen = furnishingBarEl.classList.contains('show-set');
+      setFurnishingFormOpen(!isOpen);
+    });
+
+    [furnishingHoursInputEl, furnishingMinsInputEl].forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setFurnishingFormOpen(false);
+        }
+      });
+    });
+
+    furnishingSetFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawHrs = furnishingHoursInputEl.value.trim();
+      const rawMins = furnishingMinsInputEl.value.trim();
+      if (rawHrs === '' && rawMins === '') {
+        furnishingHoursInputEl.focus();
+        return;
+      }
+      const hrs = rawHrs === '' ? 0 : Number(rawHrs);
+      const mins = rawMins === '' ? 0 : Number(rawMins);
+      if (!Number.isFinite(hrs) || hrs < 0 || hrs > 16 || !Number.isFinite(mins) || mins < 0 || mins > 59) {
+        showToast('Enter 0–16 hours and 0–59 minutes remaining');
+        furnishingHoursInputEl.focus();
+        return;
+      }
+      const rawMs = (Math.floor(hrs) * 60 + Math.floor(mins)) * 60 * 1000;
+      const totalMs = Math.min(FURNISHING_MAX_MS, rawMs);
+      if (totalMs <= 0) {
+        state.furnishing = null;
+        setFurnishingFormOpen(false);
+        saveState();
+        updateFurnishingUI();
+        showToast('Furnishing timer cleared');
+        return;
+      }
+      const existingDur =
+        state.furnishing && state.furnishing.durationMs >= totalMs
+          ? state.furnishing.durationMs
+          : totalMs <= 12 * 3600 * 1000
+            ? 12 * 3600 * 1000
+            : totalMs <= 14 * 3600 * 1000
+              ? 14 * 3600 * 1000
+              : FURNISHING_MAX_MS;
+      state.furnishing = {
+        readyAt: Date.now() + totalMs,
+        durationMs: existingDur
+      };
+      setFurnishingFormOpen(false);
+      saveState();
+      updateFurnishingUI();
+      showToast(`Furnishing timer set (${formatHoursMinSec(totalMs)} left)`);
+    });
+
+    function clearFurnishingTimer(msg) {
+      state.furnishing = null;
+      setFurnishingFormOpen(false);
+      saveState();
+      updateFurnishingUI();
+      showToast(msg);
+    }
+
+    furnishingClaimBtn.addEventListener('click', () => clearFurnishingTimer('Furnishing claimed'));
+    furnishingClearBtn.addEventListener('click', () => clearFurnishingTimer('Furnishing timer cleared'));
+    furnishingResetBtn.addEventListener('click', () => clearFurnishingTimer('Furnishing timer cleared'));
+
     // ---- Parametric Transformer Cooldown Helpers (6d 22h rolling UTC timer) ----
     function formatLocalDateTime(ts) {
       const d = new Date(ts);
@@ -2090,6 +2425,7 @@
         }
       });
       updateResinUI();
+      updateFurnishingUI();
       updateParametricUI();
     }
 
